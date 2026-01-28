@@ -1,0 +1,200 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PROYECTO PARCIAL 2</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ProyectoP2.Web.styles.css" asp-append-version="true" />
+
+    <style>
+
+        @@media all and (min-width: 992px) {
+            .dropdown:hover .dropdown-menu {
+                display: block;
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        @if (Context.Session.GetString("UsuarioNombre") != null)
+                        {
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PROYECTO PARCIAL 2</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    
+                    <ul class="navbar-nav flex-grow-1">
+                        
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">📊 DASHBOARD</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">USUARIOS</a>
+                        </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    INVENTARIO
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Inventario" asp-action="Index">
+                                            📦 Productos
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Movimientos" asp-action="Index">
+                                            📜 Kardex
+                                        </a>
+                                    </li>
+                                    <li><a class="dropdown-item" asp-controller="Categorias" asp-action="Index">📂 Categorías</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Proveedores" asp-action="Index">🚚 Proveedores</a></li>
+
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownClientes" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    CLIENTES
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdownClientes">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Clientes" asp-action="Index">
+                                            👥 Clientes
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownFacturacion" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    FACTURACIÓN
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdownFacturacion">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Facturas" asp-action="Vender">
+                                            🛒 Nueva Venta
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Facturas" asp-action="Index">
+                                            🧾 Facturas
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownCobros" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    CUENTAS POR COBRAR
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdownCobros">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="CuentasPorCobrar" asp-action="Index">
+                                            💰 Cuentas por Cobrar
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="CuentasPorCobrar" asp-action="Vencidas">
+                                            ⚠️ Cuentas Vencidas
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownBancos" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    BANCOS
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdownBancos">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="CuentasBancarias" asp-action="Index">
+                                            🏦 Cuentas Bancarias
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="MetodosPago" asp-action="Index">
+                                            💳 Métodos de Pago
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="MovimientosBancarios" asp-action="Index">
+                                            💸 Movimientos Bancarios
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="ReporteSaldos" asp-action="Index">
+                                            📊 Reporte de Saldos
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+
+                    </ul>
+
+                        <ul class="navbar-nav ms-auto">
+                            @if (HttpContextAccessor.HttpContext.Session.GetString("UsuarioNombre") != null)
+                            {
+                                <li class="nav-item">
+                                    <span class="nav-link text-dark">
+                                        Hola, <b>@HttpContextAccessor.HttpContext.Session.GetString("UsuarioNombre")</b>
+                                    </span>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link btn btn-outline-danger text-danger"
+                                       asp-area=""
+                                       asp-controller="Acceso"
+                                       asp-action="Logout"
+                                       style="border: 1px solid red; margin-left: 10px;">
+                                        Cerrar Sesión
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Acceso" asp-action="Login">Iniciar Sesión</a>
+                                </li>
+                            }
+
+                        </ul>
+
+                </div>
+            </div>
+        </nav>
+        }
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - Daniel_Cuñez.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

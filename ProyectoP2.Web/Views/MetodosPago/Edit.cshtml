@@ -1,0 +1,31 @@
+@model ProyectoP2.Web.Models.MetodoPago
+
+<div class="container mt-4">
+    <h2>Editar Método de Pago</h2>
+    <hr />
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="FechaCreacion" />
+        
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="Activo" class="form-check-input" type="checkbox" />
+            <label class="form-check-label" asp-for="Activo">
+                Activo
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-warning">Actualizar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

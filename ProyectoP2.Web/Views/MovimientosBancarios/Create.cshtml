@@ -1,0 +1,65 @@
+@model ProyectoP2.Web.Models.MovimientoBancario
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Registrar Nuevo Movimiento Bancario</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Cuenta Bancaria</label>
+                        <select asp-for="CuentaBancariaId" class="form-control" asp-items="ViewBag.ListaCuentas">
+                            <option value="">-- Seleccione --</option>
+                        </select>
+                        <span asp-validation-for="CuentaBancariaId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Tipo de Movimiento</label>
+                        <select asp-for="TipoMovimiento" class="form-control">
+                            <option value="">-- Seleccione --</option>
+                            <option value="INGRESO">🟢 Ingreso (Depósito/Cobro)</option>
+                            <option value="EGRESO">🔴 Egreso (Retiro/Pago)</option>
+                        </select>
+                        <span asp-validation-for="TipoMovimiento" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Monto</label>
+                        <input asp-for="Monto" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                        <span asp-validation-for="Monto" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Fecha del Movimiento</label>
+                        <input asp-for="FechaMovimiento" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Concepto/Descripción</label>
+                    <textarea asp-for="Concepto" class="form-control" rows="2" placeholder="Ej: Depósito inicial, Pago a proveedor, etc."></textarea>
+                    <span asp-validation-for="Concepto" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Referencia (opcional)</label>
+                    <input asp-for="ReferenciaFactura" class="form-control" placeholder="N° de transacción, factura, etc." />
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>ℹ️ Importante:</strong>
+                    <ul class="mb-0">
+                        <li><strong>INGRESO:</strong> Aumenta el saldo de la cuenta</li>
+                        <li><strong>EGRESO:</strong> Disminuye el saldo de la cuenta</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-success">💾 Guardar Movimiento</button>
+                <a asp-action="Index" class="btn btn-secondary">❌ Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+@model ProyectoP2.Web.Models.Cliente
+
+<div class="container mt-4">
+    <h2>Editar Cliente</h2>
+    <hr />
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="FechaRegistro" />
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nombre Completo</label>
+                <input asp-for="NombreCompleto" class="form-control" />
+                <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Cédula</label>
+                <input asp-for="Cedula" class="form-control" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Teléfono</label>
+                <input asp-for="Telefono" class="form-control" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Correo</label>
+                <input asp-for="Correo" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dirección</label>
+            <input asp-for="Direccion" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-warning">Actualizar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,64 @@
+@model IEnumerable<ProyectoP2.Web.Models.CuentaBancaria>
+
+<div class="container mt-4">
+    <h2 class="mb-3">🏦 Cuentas Bancarias</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a asp-action="Create" class="btn btn-success">➕ Nueva Cuenta Bancaria</a>
+        </div>
+        <div class="col-md-6">
+            <form asp-action="Index" method="get">
+                <div class="input-group">
+                    <input type="text" name="busqueda" class="form-control" placeholder="Buscar por banco o número..." value="@ViewData["BusquedaActual"]">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-hover table-bordered shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Banco</th>
+                <th>N° Cuenta</th>
+                <th>Tipo</th>
+                <th>Saldo Actual</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-bold">@item.NombreBanco</td>
+                    <td>@item.NumeroCuenta</td>
+                    <td>@item.TipoCuenta</td>
+                    <td class="text-end fw-bold text-success">$@item.SaldoActual.ToString("N2")</td>
+                    <td>
+                        @if (item.Activo)
+                        {
+                            <span class="badge bg-success">Activa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactiva</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">✏️ Editar</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('¿Eliminar cuenta @item.NombreBanco?');">🗑️ Borrar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-info">
+                <td colspan="3" class="text-end fw-bold">TOTAL DISPONIBLE:</td>
+                <td class="text-end fw-bold fs-5 text-success">$@(((decimal?)ViewData["TotalSaldos"])?.ToString("N2") ?? "0.00")</td>
+                <td colspan="2"></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

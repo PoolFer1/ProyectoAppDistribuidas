@@ -1,0 +1,149 @@
+@model IEnumerable<ProyectoP2.Web.Models.CuentaPorCobrar>
+
+<div class="container mt-4">
+    <h2 class="mb-3">💰 Cuentas por Cobrar</h2>
+
+    <!-- Resumen General -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow">
+                <div class="card-body">
+                    <h6 class="card-title">⏳ Pendientes</h6>
+                    <h3 class="mb-0">@(ViewData["CuentasPendientes"] ?? 0)</h3>
+                    <small>$@string.Format("{0:N2}", ViewData["TotalPendiente"] ?? 0)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body">
+                    <h6 class="card-title">✓ Pagadas</h6>
+                    <h3 class="mb-0">@(ViewData["CuentasPagadas"] ?? 0)</h3>
+                    <small>$@string.Format("{0:N2}", ViewData["TotalPagado"] ?? 0)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger shadow">
+                <div class="card-body">
+                    <h6 class="card-title">💸 Saldo Pendiente</h6>
+                    <h3 class="mb-0">$@string.Format("{0:N2}", ViewData["TotalPendiente"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow">
+                <div class="card-body">
+                    <h6 class="card-title">📊 Total General</h6>
+                    <h3 class="mb-0">$@string.Format("{0:N2}", ViewData["TotalGeneral"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">🔍 Buscar Cliente/Factura</label>
+                    <input type="text" name="busqueda" value="@ViewData["Busqueda"]" class="form-control" placeholder="Nombre o N° Factura" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="PENDIENTE" selected="@(ViewData["EstadoFiltro"]?.ToString() == "PENDIENTE")">Pendientes</option>
+                        <option value="PAGADA" selected="@(ViewData["EstadoFiltro"]?.ToString() == "PAGADA")">Pagadas</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">📅 Desde</label>
+                    <input type="date" name="fechaDesde" value="@ViewData["FechaDesde"]" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">📅 Hasta</label>
+                    <input type="date" name="fechaHasta" value="@ViewData["FechaHasta"]" class="form-control" />
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </form>
+            <div class="mt-2">
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">🔄 Limpiar Filtros</a>
+                <a asp-action="Vencidas" class="btn btn-sm btn-danger">⚠️ Ver Vencidas</a>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-hover table-bordered shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>N° Factura</th>
+                <th>Cliente</th>
+                <th>Fecha Emisión</th>
+                <th>Fecha Vencimiento</th>
+                <th class="text-end">Monto Total</th>
+                <th class="text-end">Pagado</th>
+                <th class="text-end">Saldo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var diasVencimiento = item.FechaVencimiento.HasValue 
+                    ? (item.FechaVencimiento.Value - DateTime.Now).Days 
+                    : 0;
+                var vencida = item.Estado == "PENDIENTE" && diasVencimiento < 0;
+                
+                <tr class="@(vencida ? "table-danger" : "")">
+                    <td><strong>@item.Factura?.NumeroFactura</strong></td>
+                    <td>@item.Cliente?.NombreCompleto</td>
+                    <td>@item.FechaEmision.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (item.FechaVencimiento.HasValue)
+                        {
+                            @item.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                            if (vencida)
+                            {
+                                <br /><span class="badge bg-danger">Vencida (@Math.Abs(diasVencimiento) días)</span>
+                            }
+                            else if (item.Estado == "PENDIENTE" && diasVencimiento <= 5)
+                            {
+                                <br /><span class="badge bg-warning">Por vencer (@diasVencimiento días)</span>
+                            }
+                        }
+                    </td>
+                    <td class="text-end">$@item.MontoTotal.ToString("N2")</td>
+                    <td class="text-end text-success">$@item.MontoPagado.ToString("N2")</td>
+                    <td class="text-end fw-bold @(item.SaldoPendiente > 0 ? "text-danger" : "text-success")">
+                        $@item.SaldoPendiente.ToString("N2")
+                    </td>
+                    <td>
+                        @if (item.Estado == "PENDIENTE")
+                        {
+                            <span class="badge bg-warning">⏳ PENDIENTE</span>
+                        }
+                        else if (item.Estado == "PAGADA")
+                        {
+                            <span class="badge bg-success">✓ PAGADA</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@item.Estado</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Detalle" asp-route-id="@item.Id" class="btn btn-info btn-sm">👁️ Ver</a>
+                        @if (item.Estado == "PENDIENTE")
+                        {
+                            <a asp-controller="Pagos" asp-action="Registrar" asp-route-id="@item.Id" class="btn btn-success btn-sm">💵 Pagar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,186 @@
+@model ProyectoP2.Web.Models.Factura
+@{
+    ViewData["Title"] = "Detalle de Factura";
+}
+
+<div class="container mt-4">
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">
+            <h4>❌ Factura no encontrada</h4>
+            <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>🧾 Detalle de Factura</h2>
+            <div>
+                <button onclick="window.print()" class="btn btn-primary">🖨️ Imprimir</button>
+                <a asp-action="Index" class="btn btn-secondary">← Volver</a>
+            </div>
+        </div>
+
+        <!-- Información de la Factura -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">📄 Información General</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">N° Factura:</th>
+                                <td><strong class="text-primary fs-5">@Model.NumeroFactura</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Fecha Emisión:</th>
+                                <td>@Model.FechaEmision.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                            <tr>
+                                <th>Estado:</th>
+                                <td>
+                                    @if (Model.Estado == "PAGADA")
+                                    {
+                                        <span class="badge bg-success">✅ PAGADA</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">⏳ PENDIENTE</span>
+                                    }
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Cliente:</th>
+                                <td><strong>@Model.Cliente?.NombreCompleto</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Cédula:</th>
+                                <td>@Model.Cliente?.Cedula</td>
+                            </tr>
+                            <tr>
+                                <th>Teléfono:</th>
+                                <td>@Model.Cliente?.Telefono</td>
+                            </tr>
+                            <tr>
+                                <th>Usuario:</th>
+                                <td>@Model.UsuarioCreador</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalle de Productos -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">📦 Productos Vendidos</h4>
+            </div>
+            <div class="card-body">
+                @if (Model.DetallesFactura != null && Model.DetallesFactura.Any())
+                {
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-end">Precio Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int contador = 1;
+                            }
+                            @foreach (var detalle in Model.DetallesFactura)
+                            {
+                                <tr>
+                                    <td>@contador</td>
+                                    <td>@detalle.Producto?.CodigoBarra</td>
+                                    <td><strong>@detalle.Producto?.Nombre</strong></td>
+                                    <td class="text-center">@detalle.Cantidad</td>
+                                    <td class="text-end">$@detalle.PrecioUnitario.ToString("N2")</td>
+                                    <td class="text-end"><strong>$@detalle.Subtotal.ToString("N2")</strong></td>
+                                </tr>
+                                contador++;
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-warning">No hay productos en esta factura.</div>
+                }
+            </div>
+        </div>
+
+        <!-- Resumen de Totales -->
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 offset-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th class="text-end">Subtotal:</th>
+                                <td class="text-end fs-5">$@Model.Subtotal.ToString("N2")</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">IVA (@((Model.Impuesto / Model.Subtotal * 100).ToString("N0"))%):</th>
+                                <td class="text-end fs-5">$@Model.Impuesto.ToString("N2")</td>
+                            </tr>
+                            <tr class="table-dark">
+                                <th class="text-end fs-4">TOTAL:</th>
+                                <td class="text-end fs-3"><strong>$@Model.Total.ToString("N2")</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observaciones -->
+        @if (!string.IsNullOrEmpty(Model.Observaciones))
+        {
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">📝 Observaciones</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@Model.Observaciones</p>
+                </div>
+            </div>
+        }
+
+        <!-- Información de Cuenta por Cobrar -->
+        @if (Model.Estado == "PENDIENTE")
+        {
+            <div class="alert alert-warning">
+                <h5>💰 Estado de Cuenta por Cobrar</h5>
+                <p>Esta factura genera una cuenta por cobrar que debe ser gestionada en el módulo correspondiente.</p>
+                <a asp-controller="CuentasPorCobrar" asp-action="Index" class="btn btn-warning">Ver Cuentas por Cobrar</a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                <h5>✅ Factura Pagada</h5>
+                <p class="mb-0">Esta factura ha sido completamente cancelada.</p>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    @@media print {
+        .btn, .navbar, .sidebar, .alert { display: none !important; }
+        .card { border: 1px solid #000 !important; }
+    }
+</style>

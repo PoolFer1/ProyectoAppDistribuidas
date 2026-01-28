@@ -1,0 +1,147 @@
+@model ProyectoP2.Web.Models.CuentaPorCobrar
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>📄 Detalle de Cuenta por Cobrar</h4>
+        </div>
+        <div class="card-body">
+            <!-- Información de la Factura -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Información de la Factura</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>N° Factura:</th>
+                            <td><strong>@Model.Factura?.NumeroFactura</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Cliente:</th>
+                            <td>@Model.Cliente?.NombreCompleto</td>
+                        </tr>
+                        <tr>
+                            <th>Cédula:</th>
+                            <td>@Model.Cliente?.Cedula</td>
+                        </tr>
+                        <tr>
+                            <th>Teléfono:</th>
+                            <td>@Model.Cliente?.Telefono</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5>Información de Pago</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Fecha Emisión:</th>
+                            <td>@Model.FechaEmision.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <th>Fecha Vencimiento:</th>
+                            <td>
+                                @if (Model.FechaVencimiento.HasValue)
+                                {
+                                    @Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Estado:</th>
+                            <td>
+                                @if (Model.Estado == "PENDIENTE")
+                                {
+                                    <span class="badge bg-warning">⏳ PENDIENTE</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">✓ PAGADA</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Resumen de Montos -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <h6 class="text-muted">Monto Total</h6>
+                                    <h3 class="text-primary">$@Model.MontoTotal.ToString("N2")</h3>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="text-muted">Pagado</h6>
+                                    <h3 class="text-success">$@Model.MontoPagado.ToString("N2")</h3>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="text-muted">Saldo Pendiente</h6>
+                                    <h3 class="@(Model.SaldoPendiente > 0 ? "text-danger" : "text-success")">
+                                        $@Model.SaldoPendiente.ToString("N2")
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historial de Pagos -->
+            <h5>💳 Historial de Pagos</h5>
+            @if (Model.Pagos != null && Model.Pagos.Any())
+            {
+                <table class="table table-bordered table-hover">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Monto Pagado</th>
+                            <th>Método de Pago</th>
+                            <th>Cuenta Bancaria</th>
+                            <th>N° Transacción</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pago in Model.Pagos.OrderByDescending(p => p.FechaPago))
+                        {
+                            <tr>
+                                <td>@pago.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end fw-bold text-success">$@pago.MontoPagado.ToString("N2")</td>
+                                <td>@pago.MetodoPago?.Nombre</td>
+                                <td>@(pago.CuentaBancaria?.NombreBanco ?? "N/A")</td>
+                                <td>@(pago.NumeroTransaccion ?? "N/A")</td>
+                                <td>@(pago.Observaciones ?? "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td class="text-end fw-bold">TOTAL PAGADO:</td>
+                            <td class="text-end fw-bold text-success">$@Model.MontoPagado.ToString("N2")</td>
+                            <td colspan="4"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    No se han registrado pagos para esta cuenta.
+                </div>
+            }
+
+            <!-- Botones de Acción -->
+            <div class="mt-4">
+                @if (Model.Estado == "PENDIENTE")
+                {
+                    <a asp-controller="Pagos" asp-action="Registrar" asp-route-id="@Model.Id" class="btn btn-success btn-lg">
+                        💵 Registrar Pago
+                    </a>
+                }
+                <a asp-action="Index" class="btn btn-secondary btn-lg">⬅️ Volver al Listado</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,249 @@
+@model ProyectoP2.Web.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 Dashboard General</h2>
+        <small class="text-muted">Actualizado: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Tarjetas de Resumen -->
+    <div class="row mb-4">
+        <!-- Ventas del Mes -->
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">💵 Ventas del Mes</h6>
+                            <h2 class="mb-1">$@Model.VentasDelMes.ToString("N2")</h2>
+                            <small>@Model.FacturasDelMes facturas</small>
+                        </div>
+                        <div class="fs-1">📈</div>
+                    </div>
+                    <hr class="bg-white" />
+                    <small>Promedio/día: $@Model.PromedioVentaDiaria.ToString("N2")</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuentas por Cobrar -->
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">💰 Por Cobrar</h6>
+                            <h2 class="mb-1">$@Model.TotalPendienteCobrar.ToString("N2")</h2>
+                            <small>@Model.CuentasPendientes cuentas</small>
+                        </div>
+                        <div class="fs-1">⏳</div>
+                    </div>
+                    <hr class="bg-white" />
+                    @if (Model.CuentasVencidas > 0)
+                    {
+                        <small class="text-danger fw-bold">⚠️ @Model.CuentasVencidas vencidas</small>
+                    }
+                    else
+                    {
+                        <small>✅ Sin cuentas vencidas</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventario -->
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">📦 Inventario</h6>
+                            <h2 class="mb-1">@Model.ProductosTotales</h2>
+                            <small>productos</small>
+                        </div>
+                        <div class="fs-1">📊</div>
+                    </div>
+                    <hr class="bg-white" />
+                    <small>Valor: $@Model.ValorTotalInventario.ToString("N2")</small><br />
+                    @if (Model.ProductosBajoStock > 0)
+                    {
+                        <small class="text-danger fw-bold">⚠️ @Model.ProductosBajoStock bajo stock</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Bancos -->
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">🏦 Bancos</h6>
+                            <h2 class="mb-1">$@Model.SaldoTotalBancos.ToString("N2")</h2>
+                            <small>@Model.CuentasBancarias.Count cuentas</small>
+                        </div>
+                        <div class="fs-1">💳</div>
+                    </div>
+                    <hr class="bg-white" />
+                    <small>👥 Clientes: @Model.TotalClientes</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Últimas Facturas -->
+        <div class="col-md-7">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">🧾 Últimas Facturas</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UltimasFacturas.Any())
+                    {
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>N° Factura</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th class="text-end">Total</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var factura in Model.UltimasFacturas)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Facturas" asp-action="Detalle" asp-route-id="@factura.Id" class="text-decoration-none">
+                                                <strong>@factura.NumeroFactura</strong>
+                                            </a>
+                                        </td>
+                                        <td>@factura.Cliente?.NombreCompleto</td>
+                                        <td>@factura.FechaEmision.ToString("dd/MM HH:mm")</td>
+                                        <td class="text-end"><strong>$@factura.Total.ToString("N2")</strong></td>
+                                        <td>
+                                            @if (factura.Estado == "PAGADA")
+                                            {
+                                                <span class="badge bg-success">✅</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning">⏳</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">
+                            No hay facturas registradas
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a asp-controller="Facturas" asp-action="Index" class="btn btn-sm btn-outline-primary">Ver todas →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuentas Bancarias -->
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">🏦 Estado de Cuentas Bancarias</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.CuentasBancarias.Any())
+                    {
+                        @foreach (var cuenta in Model.CuentasBancarias)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                <div>
+                                    <strong>@cuenta.NombreBanco</strong><br />
+                                    <small class="text-muted">@cuenta.NumeroCuenta (@cuenta.TipoCuenta)</small>
+                                </div>
+                                <div class="text-end">
+                                    <h5 class="mb-0 text-primary">$@cuenta.SaldoActual.ToString("N2")</h5>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">
+                            No hay cuentas bancarias activas
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a asp-controller="CuentasBancarias" asp-action="Index" class="btn btn-sm btn-outline-primary">Administrar →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accesos Rápidos -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">🚀 Accesos Rápidos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <a asp-controller="Facturas" asp-action="Vender" class="btn btn-lg btn-success w-100 mb-2">
+                                <div class="fs-3">🛒</div>
+                                <div>Nueva Venta</div>
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a asp-controller="CuentasPorCobrar" asp-action="Index" class="btn btn-lg btn-warning w-100 mb-2">
+                                <div class="fs-3">💰</div>
+                                <div>Cobros</div>
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a asp-controller="Inventario" asp-action="Index" class="btn btn-lg btn-info w-100 mb-2">
+                                <div class="fs-3">📦</div>
+                                <div>Inventario</div>
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a asp-controller="Clientes" asp-action="Index" class="btn btn-lg btn-primary w-100 mb-2">
+                                <div class="fs-3">👥</div>
+                                <div>Clientes</div>
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a asp-controller="MovimientosBancarios" asp-action="Index" class="btn btn-lg btn-secondary w-100 mb-2">
+                                <div class="fs-3">💸</div>
+                                <div>Mov. Banc.</div>
+                            </a>
+                        </div>
+                        <div class="col-md-2">
+                            <a asp-controller="CuentasPorCobrar" asp-action="Vencidas" class="btn btn-lg btn-danger w-100 mb-2">
+                                <div class="fs-3">⚠️</div>
+                                <div>Vencidas</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,134 @@
+@model IEnumerable<ProyectoP2.Web.Models.CuentaPorCobrar>
+@{
+    ViewData["Title"] = "Cuentas Vencidas";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>⚠️ Reporte de Cuentas Vencidas</h2>
+        <div>
+            <a asp-action="Index" class="btn btn-secondary">← Volver</a>
+            <button onclick="window.print()" class="btn btn-primary">🖨️ Imprimir</button>
+        </div>
+    </div>
+
+    <!-- Resumen de Antigüedad de Saldos -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">0 - 30 días</h6>
+                    <h3 class="text-warning">$@string.Format("{0:N2}", ViewData["Vencidas0_30"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">31 - 60 días</h6>
+                    <h3 class="text-danger">$@string.Format("{0:N2}", ViewData["Vencidas31_60"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-dark">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">61 - 90 días</h6>
+                    <h3 class="text-dark">$@string.Format("{0:N2}", ViewData["Vencidas61_90"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-white">
+                <div class="card-body text-center">
+                    <h6>Más de 90 días</h6>
+                    <h3>$@string.Format("{0:N2}", ViewData["Vencidas90_Mas"] ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen Total -->
+    <div class="alert alert-danger">
+        <div class="row">
+            <div class="col-md-6">
+                <h5><strong>Total Vencido:</strong> <span class="float-end">$@string.Format("{0:N2}", ViewData["TotalVencido"] ?? 0)</span></h5>
+            </div>
+            <div class="col-md-6">
+                <h5><strong>Cuentas Vencidas:</strong> <span class="float-end">@ViewData["CantidadVencidas"]</span></h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Cuentas Vencidas -->
+    @if (Model.Any())
+    {
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>N° Factura</th>
+                            <th>Cliente</th>
+                            <th>Fecha Emisión</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Días Vencido</th>
+                            <th class="text-end">Monto Total</th>
+                            <th class="text-end">Pagado</th>
+                            <th class="text-end">Saldo Pendiente</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cuenta in Model)
+                        {
+                            var diasVencido = (DateTime.Now - cuenta.FechaVencimiento!.Value).Days;
+                            var claseFila = diasVencido > 90 ? "table-dark" : 
+                                           diasVencido > 60 ? "table-danger" :
+                                           diasVencido > 30 ? "table-warning" : "";
+                            
+                            <tr class="@claseFila">
+                                <td><strong>@cuenta.Factura?.NumeroFactura</strong></td>
+                                <td>@cuenta.Cliente?.NombreCompleto</td>
+                                <td>@cuenta.FechaEmision.ToString("dd/MM/yyyy")</td>
+                                <td>@cuenta.FechaVencimiento?.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge bg-danger">@diasVencido días</span>
+                                </td>
+                                <td class="text-end">$@cuenta.MontoTotal.ToString("N2")</td>
+                                <td class="text-end text-success">$@cuenta.MontoPagado.ToString("N2")</td>
+                                <td class="text-end">
+                                    <strong class="text-danger">$@cuenta.SaldoPendiente.ToString("N2")</strong>
+                                </td>
+                                <td>
+                                    <a asp-action="Detalle" asp-route-id="@cuenta.Id" class="btn btn-sm btn-info" title="Ver Detalle">👁️</a>
+                                    <a asp-controller="Pagos" asp-action="Registrar" asp-route-id="@cuenta.Id" class="btn btn-sm btn-success" title="Registrar Pago">💵</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-dark">
+                        <tr>
+                            <td colspan="7" class="text-end"><strong>TOTAL VENCIDO:</strong></td>
+                            <td class="text-end"><strong>$@Model.Sum(c => c.SaldoPendiente).ToString("N2")</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success text-center">
+            <h4>✅ ¡Excelente!</h4>
+            <p class="mb-0">No hay cuentas vencidas. Todas las cuentas están al día.</p>
+        </div>
+    }
+</div>
+
+<style>
+    @@media print {
+        .btn, .navbar, .sidebar { display: none !important; }
+    }
+</style>

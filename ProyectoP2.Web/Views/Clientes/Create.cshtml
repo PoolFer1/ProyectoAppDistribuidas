@@ -1,0 +1,43 @@
+@model ProyectoP2.Web.Models.Cliente
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Registrar Nuevo Cliente</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Nombre Completo</label>
+                        <input asp-for="NombreCompleto" class="form-control" placeholder="Ej: Juan Pérez" />
+                        <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cédula</label>
+                        <input asp-for="Cedula" class="form-control" placeholder="Ej: 1234567890" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" placeholder="Ej: 0991234567" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Correo Electrónico</label>
+                        <input asp-for="Correo" type="email" class="form-control" placeholder="Ej: cliente@mail.com" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Dirección</label>
+                    <textarea asp-for="Direccion" class="form-control" rows="2" placeholder="Ej: Quito, Ecuador"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Guardar</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

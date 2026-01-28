@@ -1,0 +1,234 @@
+@{
+    ViewData["Title"] = "Nueva Venta";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h4>🛒 Nueva Venta - Facturación</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Cliente *</label>
+                    <select id="clienteId" class="form-control">
+                        <option value="">-- Seleccione un cliente --</option>
+                        @foreach (var cliente in ViewBag.Clientes as List<ProyectoP2.Web.Models.Cliente>)
+                        {
+                            <option value="@cliente.Id">@cliente.NombreCompleto - @cliente.Cedula</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Impuesto (%)</label>
+                    <input type="number" id="impuestoPorcentaje" class="form-control" value="0" step="0.01" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy")" readonly />
+                </div>
+            </div>
+
+            <hr />
+            <h5>Productos</h5>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Producto</label>
+                    <select id="productoSelect" class="form-control">
+                        <option value="">-- Seleccione un producto --</option>
+                        @foreach (var producto in ViewBag.Productos as List<ProyectoP2.Web.Models.Producto>)
+                        {
+                            <option value="@producto.Id" 
+                                    data-nombre="@producto.Nombre" 
+                                    data-precio="@producto.PrecioVenta" 
+                                    data-stock="@producto.StockActual">
+                                @producto.Nombre - Stock: @producto.StockActual - $@producto.PrecioVenta.ToString("N2")
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" id="cantidadInput" class="form-control" value="1" min="1" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-primary w-100" onclick="agregarProducto()">➕ Agregar</button>
+                </div>
+            </div>
+
+            <table class="table table-bordered" id="tablaDetalles">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unit.</th>
+                        <th>Subtotal</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                        <td class="text-end" id="subtotalFactura">$0.00</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Impuesto:</td>
+                        <td class="text-end" id="impuestoFactura">$0.00</td>
+                        <td></td>
+                    </tr>
+                    <tr class="table-success">
+                        <td colspan="3" class="text-end fw-bold fs-5">TOTAL:</td>
+                        <td class="text-end fw-bold fs-5" id="totalFactura">$0.00</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="alert alert-info">
+                <strong>ℹ️ Importante:</strong> Esta venta generará automáticamente:
+                <ul class="mb-0">
+                    <li>Reducción del inventario</li>
+                    <li>Movimientos de inventario (SALIDA)</li>
+                    <li>Cuenta por cobrar pendiente</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-success btn-lg" onclick="guardarFactura()">💾 Guardar Factura</button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg">❌ Cancelar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let detalles = [];
+
+    function agregarProducto() {
+        const select = document.getElementById('productoSelect');
+        const cantidad = parseInt(document.getElementById('cantidadInput').value);
+        
+        if (!select.value) {
+            alert('Seleccione un producto');
+            return;
+        }
+
+        if (cantidad <= 0) {
+            alert('La cantidad debe ser mayor a 0');
+            return;
+        }
+
+        const option = select.options[select.selectedIndex];
+        const productoId = parseInt(select.value);
+        const nombre = option.getAttribute('data-nombre');
+        const precio = parseFloat(option.getAttribute('data-precio'));
+        const stock = parseInt(option.getAttribute('data-stock'));
+
+        if (cantidad > stock) {
+            alert(`Stock insuficiente. Disponible: ${stock}`);
+            return;
+        }
+
+        // Verificar si ya existe
+        const existe = detalles.find(d => d.ProductoId === productoId);
+        if (existe) {
+            alert('El producto ya está en la lista');
+            return;
+        }
+
+        const subtotal = cantidad * precio;
+        detalles.push({
+            ProductoId: productoId,
+            Nombre: nombre,
+            Cantidad: cantidad,
+            PrecioUnitario: precio,
+            Subtotal: subtotal
+        });
+
+        renderizarTabla();
+        select.value = '';
+        document.getElementById('cantidadInput').value = 1;
+    }
+
+    function eliminarProducto(index) {
+        detalles.splice(index, 1);
+        renderizarTabla();
+    }
+
+    function renderizarTabla() {
+        const tbody = document.querySelector('#tablaDetalles tbody');
+        tbody.innerHTML = '';
+
+        let subtotal = 0;
+        detalles.forEach((item, index) => {
+            subtotal += item.Subtotal;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.Nombre}</td>
+                    <td>${item.Cantidad}</td>
+                    <td class="text-end">$${item.PrecioUnitario.toFixed(2)}</td>
+                    <td class="text-end">$${item.Subtotal.toFixed(2)}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="eliminarProducto(${index})">🗑️</button></td>
+                </tr>
+            `;
+        });
+
+        const impuestoPct = parseFloat(document.getElementById('impuestoPorcentaje').value) || 0;
+        const impuesto = subtotal * (impuestoPct / 100);
+        const total = subtotal + impuesto;
+
+        document.getElementById('subtotalFactura').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('impuestoFactura').textContent = '$' + impuesto.toFixed(2);
+        document.getElementById('totalFactura').textContent = '$' + total.toFixed(2);
+    }
+
+    async function guardarFactura() {
+        const clienteId = document.getElementById('clienteId').value;
+
+        if (!clienteId) {
+            alert('Seleccione un cliente');
+            return;
+        }
+
+        if (detalles.length === 0) {
+            alert('Agregue al menos un producto');
+            return;
+        }
+
+        const impuestoPct = parseFloat(document.getElementById('impuestoPorcentaje').value) || 0;
+        const subtotal = detalles.reduce((sum, d) => sum + d.Subtotal, 0);
+        const impuesto = subtotal * (impuestoPct / 100);
+
+        const factura = {
+            ClienteId: parseInt(clienteId),
+            Impuesto: impuesto,
+            DetallesFactura: detalles.map(d => ({
+                ProductoId: d.ProductoId,
+                Cantidad: d.Cantidad
+            }))
+        };
+
+        try {
+            const response = await fetch('@Url.Action("Vender", "Facturas")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(factura)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('✅ ' + result.message);
+                window.location.href = '@Url.Action("Index", "Facturas")';
+            } else {
+                alert('❌ Error: ' + result.message);
+            }
+        } catch (error) {
+            alert('❌ Error: ' + error);
+        }
+    }
+
+    document.getElementById('impuestoPorcentaje').addEventListener('change', renderizarTabla);
+</script>

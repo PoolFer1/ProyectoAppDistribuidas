@@ -1,0 +1,81 @@
+@model IEnumerable<ProyectoP2.Web.Models.MovimientoBancario>
+
+<div class="container mt-4">
+    <h2 class="mb-3">💸 Movimientos Bancarios</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <a asp-action="Create" class="btn btn-success">➕ Nuevo Movimiento</a>
+        </div>
+        <div class="col-md-8">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-5">
+                    <select name="cuentaId" class="form-control">
+                        <option value="">-- Todas las cuentas --</option>
+                        @foreach (var cuenta in ViewBag.ListaCuentas as SelectList)
+                        {
+                            <option value="@cuenta.Value" selected="@(cuenta.Value == ViewData["CuentaSeleccionada"]?.ToString())">@cuenta.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <input type="text" name="busqueda" class="form-control" placeholder="Buscar..." value="@ViewData["BusquedaActual"]">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" type="submit">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-hover table-bordered shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Fecha</th>
+                <th>Cuenta Bancaria</th>
+                <th>Tipo</th>
+                <th>Concepto</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.CuentaBancaria?.NombreBanco</td>
+                    <td>
+                        @if (item.TipoMovimiento == "INGRESO")
+                        {
+                            <span class="badge bg-success">🟢 INGRESO</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">🔴 EGRESO</span>
+                        }
+                    </td>
+                    <td>@item.Concepto</td>
+                    <td class="text-end fw-bold @(item.TipoMovimiento == "INGRESO" ? "text-success" : "text-danger")">
+                        @(item.TipoMovimiento == "INGRESO" ? "+" : "-")$@item.Monto.ToString("N2")
+                    </td>
+                    <td>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('¿Eliminar movimiento?');">🗑️</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-light">
+                <td colspan="4" class="text-end fw-bold">TOTAL INGRESOS:</td>
+                <td class="text-end fw-bold text-success">+$@(((decimal?)ViewData["TotalIngresos"])?.ToString("N2") ?? "0.00")</td>
+                <td></td>
+            </tr>
+            <tr class="table-light">
+                <td colspan="4" class="text-end fw-bold">TOTAL EGRESOS:</td>
+                <td class="text-end fw-bold text-danger">-$@(((decimal?)ViewData["TotalEgresos"])?.ToString("N2") ?? "0.00")</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

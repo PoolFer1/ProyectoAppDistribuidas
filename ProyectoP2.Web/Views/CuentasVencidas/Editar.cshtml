@@ -1,0 +1,61 @@
+@model ProyectoP2.Web.Models.CuentaPorCobrar
+
+@{
+    ViewData["Title"] = "Asignar Cobrador";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+            <h4>✏️ Asignar Cobrador a Cuenta Vencida</h4>
+        </div>
+        <div class="card-body">
+            
+            <!-- Información de la Cuenta -->
+            <div class="alert alert-info">
+                <h5>📋 Información de la Cuenta</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>N° Factura:</strong> @Model.Factura?.NumeroFactura</p>
+                        <p><strong>Cliente:</strong> @Model.Cliente?.NombreCompleto</p>
+                        <p><strong>Cédula:</strong> @Model.Cliente?.Cedula</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Monto Total:</strong> <span class="text-primary">$@Model.MontoTotal.ToString("N2")</span></p>
+                        <p><strong>Saldo Pendiente:</strong> <span class="text-danger fw-bold">$@Model.SaldoPendiente.ToString("N2")</span></p>
+                        <p><strong>Fecha Vencimiento:</strong> @Model.FechaVencimiento?.ToString("dd/MM/yyyy")</p>
+                        @if (Model.FechaVencimiento.HasValue)
+                        {
+                            var diasVencidos = (DateTime.Now - Model.FechaVencimiento.Value).Days;
+                            <p><strong>Días Vencidos:</strong> 
+                                <span class="badge bg-danger">@diasVencidos días</span>
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Asignación -->
+            <form asp-action="Editar" method="post">
+                <input type="hidden" asp-for="Id" />
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Cobrador Asignado</label>
+                        <select name="CobradorId" class="form-control" asp-items="ViewBag.Cobradores">
+                            <option value="">-- Sin asignar --</option>
+                        </select>
+                        <small class="text-muted">Seleccione el cobrador responsable de gestionar esta cuenta</small>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>ℹ️ Nota:</strong> El cobrador asignado será el responsable de gestionar el cobro de esta cuenta vencida.
+                </div>
+
+                <button type="submit" class="btn btn-warning btn-lg">💾 Asignar Cobrador</button>
+                <a asp-action="Index" class="btn btn-secondary btn-lg">❌ Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

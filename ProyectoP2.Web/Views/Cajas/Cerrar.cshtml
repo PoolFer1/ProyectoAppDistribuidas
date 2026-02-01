@@ -1,0 +1,84 @@
+@model ProyectoP2.Web.Models.CajaDiaria
+
+@{
+    ViewData["Title"] = "Cerrar Caja";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4><i class="fas fa-lock"></i> Cerrar Caja Diaria #@Model.Id</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Resumen de la Caja</h5>
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <td><strong>Fecha:</strong></td>
+                                <td>@Model.Fecha.ToShortDateString()</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Responsable:</strong></td>
+                                <td>@Model.UsuarioResponsable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Monto Apertura:</strong></td>
+                                <td>$@Model.MontoApertura.ToString("N2")</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><strong>Total Efectivo:</strong></td>
+                                <td><strong>$@Model.TotalEfectivo.ToString("N2")</strong></td>
+                            </tr>
+                            <tr class="table-info">
+                                <td><strong>Total Tarjeta:</strong></td>
+                                <td>$@Model.TotalTarjeta.ToString("N2")</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td><strong>Total Transferencia:</strong></td>
+                                <td>$@Model.TotalTransferencia.ToString("N2")</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td><strong>TOTAL GENERAL:</strong></td>
+                                <td><h5 class="mb-0">$@Model.TotalGeneral.ToString("N2")</h5></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <form asp-action="Cerrar" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Monto a Depositar (Solo Efectivo)</strong>
+                            </label>
+                            <input name="montoDepositado" type="number" class="form-control form-control-lg" 
+                                   step="0.01" min="0" value="@Model.TotalEfectivo" required />
+                            <small class="text-muted">
+                                Se recomienda depositar el total del efectivo: $@Model.TotalEfectivo.ToString("N2")
+                            </small>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Importante:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Solo se depositará el efectivo que ingrese</li>
+                                <li>Tarjeta y transferencia quedan solo como registro</li>
+                                <li>Una vez cerrada, la caja no podrá volver a abrirse</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('¿Está seguro de cerrar la caja?')">
+                                <i class="fas fa-lock"></i> Cerrar Caja
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

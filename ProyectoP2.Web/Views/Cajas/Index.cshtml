@@ -1,0 +1,107 @@
+@model List<ProyectoP2.Web.Models.CajaDiaria>
+
+@{
+    ViewData["Title"] = "Caja Diaria";
+    var hayCajaAbierta = Model.Any(c => c.Estado == "ABIERTA");
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-cash-register"></i> Caja Diaria</h2>
+        @if (hayCajaAbierta)
+        {
+            <button class="btn btn-secondary btn-lg" disabled title="Ya hay una caja abierta">
+                <i class="fas fa-lock"></i> Caja Ya Abierta
+            </button>
+        }
+        else
+        {
+            <a asp-action="Abrir" class="btn btn-success btn-lg">
+                <i class="fas fa-unlock"></i> Abrir Caja
+            </a>
+        }
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var caja in Model)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card @(caja.Estado == "ABIERTA" ? "border-success" : "")">
+                    <div class="card-header @(caja.Estado == "ABIERTA" ? "bg-success text-white" : "bg-secondary text-white")">
+                        <h5>
+                            <i class="fas fa-calendar"></i> @caja.Fecha.ToShortDateString()
+                            <span class="badge @(caja.Estado == "ABIERTA" ? "bg-light text-dark" : "bg-dark") float-end">
+                                @caja.Estado
+                            </span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Responsable:</strong> @caja.UsuarioResponsable</p>
+                        <p><strong>Apertura:</strong> $@caja.MontoApertura.ToString("N2")</p>
+                        
+                        <hr />
+                        
+                        <div class="row text-center mb-2">
+                            <div class="col-4">
+                                <small class="text-muted">Efectivo</small>
+                                <h6 class="text-success">$@caja.TotalEfectivo.ToString("N2")</h6>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Tarjeta</small>
+                                <h6 class="text-info">$@caja.TotalTarjeta.ToString("N2")</h6>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Transfer.</small>
+                                <h6 class="text-warning">$@caja.TotalTransferencia.ToString("N2")</h6>
+                            </div>
+                        </div>
+                        
+                        <hr />
+                        
+                        <p class="text-center mb-2">
+                            <strong>Total General:</strong> 
+                            <span class="h5 text-primary">$@caja.TotalGeneral.ToString("N2")</span>
+                        </p>
+                        
+                        @if (caja.Estado == "CERRADA")
+                        {
+                            <p class="text-center">
+                                <small class="text-muted">Depositado:</small> 
+                                <strong class="text-success">$@caja.MontoDepositado.ToString("N2")</strong>
+                            </p>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100">
+                            <a asp-action="Detalle" asp-route-id="@caja.Id" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                            @if (caja.Estado == "ABIERTA")
+                            {
+                                <a asp-action="Cerrar" asp-route-id="@caja.Id" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-lock"></i> Cerrar
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

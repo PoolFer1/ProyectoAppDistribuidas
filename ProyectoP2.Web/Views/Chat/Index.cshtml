@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "Chat con Cliente";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            💬 Chat con @ViewBag.Cliente?.NombreCompleto
+                        </h4>
+                        <a asp-controller="Clientes" asp-action="Index" class="btn btn-light btn-sm">
+                            ← Volver a Clientes
+                        </a>
+                    </div>
+                    <small>Cédula: @ViewBag.Cliente?.Cedula | Teléfono: @ViewBag.Cliente?.Telefono</small>
+                </div>
+
+                <div class="card-body">
+                    <!-- Área de mensajes -->
+                    <div id="mensajesArea" style="height: 500px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px; background: #f8f9fa; margin-bottom: 15px;">
+                        <!-- Los mensajes se cargarán aquí -->
+                    </div>
+
+                    <!-- Input para enviar mensaje -->
+                    <div class="input-group">
+                        <input type="text" id="nuevoMensaje" class="form-control" placeholder="Escribe tu respuesta..." onkeypress="if(event.key==='Enter') enviarMensaje()">
+                        <button class="btn btn-primary" onclick="enviarMensaje()">
+                            Enviar 📤
+                        </button>
+                    </div>
+
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-success" onclick="marcarTodosLeidos()">
+                            ✅ Marcar todos como leídos
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="cargarMensajes()">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mensaje {
+        margin-bottom: 15px;
+        display: flex;
+    }
+    .mensaje-cliente {
+        justify-content: flex-start;
+    }
+    .mensaje-empleado {
+        justify-content: flex-end;
+    }
+    .mensaje-bubble {
+        max-width: 70%;
+        padding: 12px 18px;
+        border-radius: 18px;
+        word-wrap: break-word;
+    }
+    .mensaje-cliente .mensaje-bubble {
+        background: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: 4px;
+    }
+    .mensaje-empleado .mensaje-bubble {
+        background: #0d6efd;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+    .mensaje-time {
+        font-size: 0.75rem;
+        opacity: 0.7;
+        margin-top: 5px;
+    }
+    .mensaje-emisor {
+        font-weight: bold;
+        font-size: 0.85rem;
+        margin-bottom: 3px;
+    }
+    .badge-estado {
+        font-size: 0.7rem;
+        margin-left: 5px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        const clienteId = @ViewBag.ClienteId;
+        let intervaloActualizacion = null;
+
+        $(document).ready(function() {
+            cargarMensajes();
+            marcarTodosLeidos();
+            
+            // Actualizar mensajes cada 3 segundos
+            intervaloActualizacion = setInterval(cargarMensajes, 3000);
+        });
+
+        function cargarMensajes() {
+            $.get('/Chat/ObtenerMensajes', { clienteId: clienteId }, function(mensajes) {
+                const area = document.getElementById('mensajesArea');
+                const scrollAtBottom = area.scrollHeight - area.scrollTop === area.clientHeight;
+                
+                area.innerHTML = '';
+                
+                if (mensajes.length === 0) {
+                    area.innerHTML = '<p class="text-center text-muted">No hay mensajes en este chat aún.</p>';
+                } else {
+                    mensajes.forEach(function(msg) {
+                        const esCliente = msg.tipoEmisor === 'CLIENTE';
+                        const claseMsg = esCliente ? 'mensaje-cliente' : 'mensaje-empleado';
+                        
+                        const fecha = new Date(msg.fechaEnvio);
+                        const horaFormato = fecha.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+                        
+                        let badgeEstado = '';
+                        if (msg.estadoEnCola === 'EN_COLA') {
+                            badgeEstado = '<span class="badge bg-warning badge-estado">En Cola</span>';
+                        } else if (msg.estadoEnCola === 'PROCESADO') {
+                            badgeEstado = '<span class="badge bg-success badge-estado">Procesado</span>';
+                        } else if (msg.estadoEnCola === 'PENDIENTE') {
+                            badgeEstado = '<span class="badge bg-secondary badge-estado">Pendiente</span>';
+                        }
+                        
+                        const leidoBadge = msg.leido ? '' : '<span class="badge bg-danger badge-estado">Nuevo</span>';
+                        
+                        const html = `
+                            <div class="mensaje ${claseMsg}">
+                                <div class="mensaje-bubble">
+                                    <div class="mensaje-emisor">${msg.emisor} ${badgeEstado} ${leidoBadge}</div>
+                                    <div>${msg.mensaje}</div>
+                                    <div class="mensaje-time">${horaFormato}</div>
+                                </div>
+                            </div>
+                        `;
+                        area.innerHTML += html;
+                    });
+                }
+
+                // Scroll al final si ya estaba al final
+                if (scrollAtBottom || mensajes.length > 0) {
+                    area.scrollTop = area.scrollHeight;
+                }
+            });
+        }
+
+        function enviarMensaje() {
+            const input = document.getElementById('nuevoMensaje');
+            const texto = input.value.trim();
+
+            if (!texto) return;
+
+            const mensaje = {
+                clienteId: clienteId,
+                emisor: 'Soporte',
+                tipoEmisor: 'EMPLEADO',
+                mensaje: texto
+            };
+
+            $.ajax({
+                url: '/Chat/EnviarMensaje',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(mensaje),
+                success: function(data) {
+                    if (data.exito) {
+                        input.value = '';
+                        cargarMensajes();
+                    }
+                }
+            });
+        }
+
+        function marcarTodosLeidos() {
+            $.post('/Chat/MarcarTodosLeidos', { clienteId: clienteId }, function(data) {
+                if (data.exito) {
+                    console.log('Mensajes marcados como leídos');
+                }
+            });
+        }
+
+        // Limpiar intervalo al salir
+        window.addEventListener('beforeunload', function() {
+            if (intervaloActualizacion) {
+                clearInterval(intervaloActualizacion);
+            }
+        });
+    </script>
+}
